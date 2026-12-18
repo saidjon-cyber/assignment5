@@ -1,7 +1,6 @@
 import json
 from math import floor
 
-
 def parse_line(line):
     parts = line.strip().split(",")
     if len(parts) != 2:
@@ -19,10 +18,8 @@ def parse_line(line):
 
     return (member, minutes)
 
-
 def bonus_points(minutes):
     return floor(minutes / 30)
-
 
 def load_totals(filename):
     try:
@@ -31,31 +28,25 @@ def load_totals(filename):
     except FileNotFoundError:
         return {}
 
-
-# 1. Load existing totals
 totals = load_totals("totals.json")
 
-# 2. Read today.csv
 lines = []
 found = True
 try:
     with open("today.csv", "r") as f:
-        f.readline()  # Skip header
+        f.readline()
         for line in f:
             lines.append(line)
 except FileNotFoundError:
     print("File today.csv not found")
     found = False
 
-# Steps 3–8 run only if today.csv was found
 if found:
-    # 3. Initialize counters and error list
     accepted = 0
     rejected = 0
     today_minutes = 0
     errors = []
 
-    # 4. Process each line (header is line 1, so data starts at line 2)
     for line_num, line in enumerate(lines, start=2):
         if not line.strip():
             continue
@@ -66,22 +57,18 @@ if found:
             accepted += 1
         except ValueError as error:
             rejected += 1
-            errors.append(f"line {line_num}: {error}")
-
-    # 5. Write errors to errors.txt (overwrite mode)
+            errors.append(f"line {line_num}: {error}")\
+            
     with open("errors.txt", "w") as f:
         for err in errors:
             f.write(err + "\n")
 
-    # 6. Save updated totals to totals.json
     with open("totals.json", "w") as f:
         json.dump(totals, f, indent=2)
-
-    # 7. Append summary line to history.txt
+        
     with open("history.txt", "a") as f:
         f.write(f"{accepted} accepted, {rejected} rejected, {today_minutes} minutes\n")
 
-    # 8. Print summary
     print(f"Accepted visits: {accepted}")
     print(f"Rejected visits: {rejected}")
     print(f"Minutes today: {today_minutes}")
